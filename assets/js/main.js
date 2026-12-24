@@ -4,9 +4,11 @@
   /* Header shadow on scroll */
   const header = document.getElementById('siteHeader');
   const backToTop = document.getElementById('backToTop');
+  const navToggle = document.getElementById('navToggle');
+  const nav = document.getElementById('mainNav');
 
   const onScroll = () => {
-    const scrolled = window.scrollY > 12;
+    const scrolled = window.scrollY > 12 || nav.classList.contains('open');
     header.classList.toggle('scrolled', scrolled);
     backToTop.classList.toggle('visible', window.scrollY > 480);
   };
@@ -18,19 +20,18 @@
   });
 
   /* Mobile nav toggle */
-  const navToggle = document.getElementById('navToggle');
-  const nav = document.getElementById('mainNav');
-
   const closeNav = () => {
     nav.classList.remove('open');
     navToggle.setAttribute('aria-expanded', 'false');
     navToggle.setAttribute('aria-label', 'Abrir menu');
+    onScroll();
   };
 
   navToggle.addEventListener('click', () => {
     const isOpen = nav.classList.toggle('open');
     navToggle.setAttribute('aria-expanded', String(isOpen));
     navToggle.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+    onScroll();
   });
 
   nav.querySelectorAll('a').forEach((link) => {
@@ -40,6 +41,13 @@
   document.addEventListener('click', (e) => {
     if (nav.classList.contains('open') && !nav.contains(e.target) && !navToggle.contains(e.target)) {
       closeNav();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      closeNav();
+      navToggle.focus();
     }
   });
 
@@ -92,9 +100,11 @@
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const small = window.matchMedia('(max-width: 980px)');
+  /* Mesma condição do CSS: processo fixo na tela, trocando de etapa ao rolar */
+  const pinned = window.matchMedia('(max-width: 980px) and (min-height: 560px)');
   const all = (sel) => [...document.querySelectorAll(sel)];
 
-  const layers = all('[data-speed]').map((el) => ({ el, speed: Number(el.dataset.speed), hero: Boolean(el.closest('.hero')) }));
+  const layers = all('[data-speed]').map((el) => ({ el, speed: Number(el.dataset.speed), hero: Boolean(el.closest('.hero')), quote: el.matches('.testimonial') }));
   const spinners = all('[data-spin]').map((el) => ({ el, spin: Number(el.dataset.spin) }));
   const floats = all('[data-depth]').map((el) => ({ el, depth: Number(el.dataset.depth), img: el.querySelector('img') }));
   const projects = all('.project-slot').map((slot) => ({
@@ -103,6 +113,9 @@
   const steps = all('.step').map((el) => ({ el }));
   const scene = document.getElementById('heroScene');
   const stage = document.getElementById('stage');
+  const processGrid = document.getElementById('processGrid');
+  const processPin = processGrid.firstElementChild;
+  const process = { top: 0, travel: 1 };
 
   let vh = 0;
   let y = window.scrollY;
@@ -127,11 +140,18 @@
     });
     spinners.forEach((s) => { s.mid = docTop(s.el.closest('.service')); });
     floats.forEach((f) => { f.travel = Math.max(0, f.img.offsetHeight - f.img.parentElement.offsetHeight); });
+    /* Soma as alturas em vez de ler offsetTop, que muda enquanto o card está fixo */
+    const list = document.getElementById('projectsGrid');
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    let nextTop = docTop(list);
     projects.forEach((p) => {
-      p.top = docTop(p.slot);
+      p.top = nextTop;
       p.height = p.slot.offsetHeight;
+      nextTop += p.height + gap;
       p.travel = p.img ? Math.max(0, p.img.offsetHeight - p.view.offsetHeight) : 0;
     });
+    process.top = docTop(processGrid) - header.offsetHeight;
+    process.travel = Math.max(1, processGrid.offsetHeight - processPin.offsetHeight);
     steps.forEach((s) => { s.mid = docTop(s.el) + s.el.offsetHeight / 2; });
     request();
   };
@@ -148,7 +168,8 @@
     const factor = small.matches ? 0.1 : 1;
     const turn = small.matches ? 0.2 : 1;
 
-    layers.forEach(({ el, speed, hero, mid }) => {
+    layers.forEach(({ el, speed, hero, quote, mid }) => {
+      if (quote && small.matches) { el.style.transform = ''; return; }
       const dist = hero ? y : y + vh / 2 - mid;
       if (Math.abs(dist) > vh * 1.6) return;
       el.style.transform = `translate3d(0, ${(-dist * speed * factor).toFixed(1)}px, 0)`;
@@ -160,7 +181,8 @@
 
     if (y < vh * 1.4) {
       const p = clamp(y / vh, 0, 1.4);
-      scene.style.transform = `rotateX(${(8 - p * 10 * turn - my * 5).toFixed(2)}deg) rotateY(${(-20 + p * 14 * turn + mx * 7).toFixed(2)}deg) rotateZ(${(3 - p * 3 * turn).toFixed(2)}deg)`;
+      const lean = small.matches ? 0.5 : 1;
+      scene.style.transform = `rotateX(${(8 * lean - p * 10 * turn - my * 5).toFixed(2)}deg) rotateY(${(-20 * lean + p * 14 * turn + mx * 7).toFixed(2)}deg) rotateZ(${(3 * lean - p * 3 * turn).toFixed(2)}deg)`;
       floats.forEach(({ el, depth, img, travel }) => {
         const dx = -mx * 26 * depth;
         const dy = -my * 18 * depth - p * 190 * depth * factor;
@@ -174,14 +196,18 @@
       const p = clamp((y + vh * 0.55 - top) / (height + vh * 0.35), 0, 1);
       if (img) img.style.transform = `translate3d(0, ${(-p * travel).toFixed(1)}px, 0)`;
       const next = projects[i + 1];
-      const covered = next && !small.matches ? clamp((y + vh - next.top) / vh, 0, 1) : 0;
+      const covered = next ? clamp((y + vh - next.top) / vh, 0, 1) : 0;
       card.style.transform = `scale(${(1 - covered * 0.07).toFixed(4)})`;
     });
 
     /* Etapa mais próxima do centro da tela */
-    const focus = y + vh * (small.matches ? 0.72 : 0.5);
+    const focus = y + vh * 0.5;
     let current = 0;
-    steps.forEach((s, i) => { if (Math.abs(s.mid - focus) < Math.abs(steps[current].mid - focus)) current = i; });
+    if (pinned.matches) {
+      current = Math.floor(clamp((y - process.top) / process.travel, 0, 0.999) * steps.length);
+    } else {
+      steps.forEach((s, i) => { if (Math.abs(s.mid - focus) < Math.abs(steps[current].mid - focus)) current = i; });
+    }
     if (stage.dataset.stage !== String(current) || !steps[current].el.classList.contains('active')) {
       stage.dataset.stage = String(current);
       steps.forEach((s, i) => s.el.classList.toggle('active', i === current));

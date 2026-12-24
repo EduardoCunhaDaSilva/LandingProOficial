@@ -77,6 +77,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
 .nav a:hover::after { transform: scaleX(1); }
 .header-actions { display: flex; align-items: center; gap: 12px; }
+.label-short { display: none; }
 .nav-toggle { display: none; flex-direction: column; justify-content: center; align-items: center; gap: 6px; width: 44px; height: 44px; }
 .nav-toggle span { height: 2px; width: 26px; background: currentColor; border-radius: 2px; transition: transform .25s, opacity .25s; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
@@ -184,6 +185,8 @@ a.project:hover .project-window { translate: -10px -8px; }
 .process { background: var(--navy); color: #fff; padding: clamp(80px, 10vw, 140px) 0; }
 .process .section-sub { color: #bccbea; }
 .process-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+/* No desktop o wrapper não existe para o grid; no celular ele fica fixo na tela */
+.process-pin { display: contents; }
 .stage-wrap { position: sticky; top: calc(50vh - 260px); align-self: start; }
 .step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; transition: opacity .4s; }
 .js .step { opacity: .38; }
@@ -291,7 +294,14 @@ a.project:hover .project-window { translate: -10px -8px; }
 }
 
 @media (max-width: 980px) {
-  .hero { padding-bottom: 150px; }
+  :root { --header-h: 64px; }
+  html { scroll-padding-top: 72px; }
+  .section { padding: 72px 0; }
+  .section-head { margin-bottom: 32px; }
+  .section-sub { margin-top: 14px; font-size: 1.06rem; }
+  .back-to-top { display: none; }
+
+  .hero { min-height: 0; padding-bottom: 150px; }
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 56px; }
   .hero-copy { padding-top: 32px; }
   .hero-scene { height: 440px; width: min(100%, 560px); margin-inline: auto; }
@@ -299,71 +309,188 @@ a.project:hover .project-window { translate: -10px -8px; }
   .float-back { left: 34%; top: 0; }
   .float-mid { left: 0; top: 90px; }
   .float-front { left: 26%; top: 205px; }
-  .project-slot { position: static; }
-  .projects { gap: 24px; }
-  .project { grid-template-columns: minmax(0, 1fr); height: auto; padding: 32px 0 0 32px; gap: 32px; }
-  .project-info { padding: 0 24px 0 0; }
-  .project h3 { margin-bottom: 24px; }
-  .project-window .window-view { flex: none; height: clamp(260px, 52vw, 460px); }
-  .service, .service.wide { grid-column: span 12; }
-  .process-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .stage-wrap { top: 88px; z-index: 2; }
-  .stage-body { height: 40vh; min-height: 270px; }
-  .step, .step:first-child { min-height: 44vh; }
+
+  /* Os cards empilham ao rolar, como no desktop */
+  .projects { gap: 20px; }
+  .project-slot { top: 76px; }
+  .project { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 24px; height: min(640px, calc(100svh - 100px)); min-height: 380px; padding: 32px 0 0 32px; }
+  .project-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 0 32px 0 0; }
+  .project-type { grid-column: 1; }
+  .project h3 { grid-column: 1; margin: 4px 0 0; }
+  .project-info .btn, .project-soon { grid-column: 2; grid-row: 1 / span 2; }
+
+  .service, .service.wide { grid-column: span 12; height: 400px; }
+  .service.service-navy .service-text { max-width: 30em; }
+
+  .process { padding: 72px 0; }
+  .process-grid { display: block; }
+  .stage-wrap { position: static; align-self: stretch; }
+  .stage-body { height: 340px; }
+  .step, .step:first-child { min-height: 0; padding-top: 32px; }
+  .js .step { opacity: 1; }
   .site { padding: 16px 20px; }
   .site-hero { left: 20px; top: 62px; }
   .site-hero p { display: none; }
   .site-hero u { margin-top: 14px; padding: 6px 14px; }
-  .site-photo { right: 20px; top: 58px; height: 38%; }
-  .site-cards { inset: auto 20px 16px; gap: 10px; }
-  .site-cards i { height: 11vh; min-height: 64px; }
+  .site-photo { right: 20px; top: 58px; height: 40%; }
+  .site-cards { inset: auto 20px 16px; gap: 10px; height: 30%; }
+  .site-cards i { height: 100%; }
   .brief { padding: 22px 24px; }
   .brief strong { font-size: 1.5rem; }
   .brief p { margin: 14px 0 8px; }
   .code { height: 72%; padding: 16px 20px; font-size: 13px; }
-  .quotes, .faq-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* Depoimentos: carrossel de arrastar */
+  .quotes {
+    display: flex; align-items: stretch; gap: 14px; margin-inline: -24px; padding: 0 24px 8px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; scrollbar-width: none;
+  }
+  .quotes::-webkit-scrollbar { display: none; }
+  .testimonial { flex: 0 0 min(84%, 400px); display: flex; flex-direction: column; justify-content: space-between; padding: 28px 26px; scroll-snap-align: start; }
+  .testimonial p { font-size: 1.16rem; margin-bottom: 24px; }
+
+  #portfolio, #servicos, #faq { padding-top: 40px; }
+  #depoimentos { padding-bottom: 40px; }
+  #faq { padding-bottom: 88px; }
+  .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .faq-grid .section-head { margin-bottom: 0; }
+}
+
+/* Processo no celular: a cena fica parada e a etapa troca embaixo dela.
+   A condição é a mesma usada em main.js (pinned). */
+@media (max-width: 980px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .js .process { padding-bottom: 0; }
+  .js .process-grid { height: calc(100svh - var(--header-h) + 150svh); }
+  .js .process-pin { position: sticky; top: var(--header-h); display: flex; flex-direction: column; justify-content: center; gap: 28px; height: calc(100svh - var(--header-h)); }
+  .js .stage-body { height: clamp(230px, calc(100svh - 390px), 460px); }
+  .js .steps { display: grid; counter-reset: step; }
+  .js .step { grid-area: 1 / 1; justify-content: flex-start; min-height: 160px; padding: 0; opacity: 0; transform: translateY(14px); transition: opacity .25s, transform .4s cubic-bezier(.2,.8,.2,1); counter-increment: step; }
+  .js .step.active { opacity: 1; transform: none; transition-delay: .15s; }
+  .js .step::before { content: 'Etapa ' counter(step) ' de 4'; margin-bottom: 8px; font-size: .95rem; font-weight: 600; color: #6cc6fb; }
+  .js .step p { margin-top: 10px; font-size: 1.06rem; }
 }
 
 @media (max-width: 860px) {
   .nav {
     position: fixed; top: var(--header-h); left: 0; right: 0; flex-direction: column; gap: 0;
-    padding: 8px 24px 24px; background: #fff; color: var(--ink); box-shadow: 0 30px 40px -20px rgba(0,20,80,.35);
+    max-height: calc(100dvh - var(--header-h)); overflow-y: auto;
+    padding: 4px 24px 20px; background: #fff; color: var(--ink); box-shadow: 0 30px 40px -20px rgba(0,20,80,.35);
+    border-top: 1px solid var(--line);
     opacity: 0; visibility: hidden; transform: translateY(-12px); transition: opacity .25s, transform .25s, visibility .25s;
   }
   .nav.open { opacity: 1; visibility: visible; transform: none; }
-  .nav a { padding: 15px 0; font-size: 1.1rem; }
-  .nav-toggle { display: flex; }
+  .nav a { padding: 16px 0; font: 700 1.25rem/1.3 var(--font-heading); letter-spacing: -.02em; }
+  .nav a + a { border-top: 1px solid var(--line); }
+  .nav a::after { display: none; }
+  .nav-toggle { display: flex; margin-right: -9px; }
 }
 
 @media (max-width: 560px) {
+  body { font-size: 16px; }
+  h2 { font-size: 2rem; }
   .container { padding-inline: 20px; }
-  .header-actions .btn-sm { display: none; }
-  .hero-cta { gap: 10px; }
-  .hero-cta .btn { padding: 0 18px; }
-  .hero-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 16px; }
-  .hero-stats span { display: block; line-height: 1.3; }
-  .hero-stats strong { font-size: 1.4rem; }
-  .hero-scene { height: 330px; }
-  .float { width: 76%; }
-  .float-back { left: 26%; }
-  .float-mid { left: -4%; top: 66px; }
-  .float-front { left: 18%; top: 150px; }
-  .cloud { background-size: 1100px 257px; }
-  .cloud { height: 257px; }
+  .header-actions { gap: 6px; }
+  .header-actions .btn-sm { min-height: 44px; padding: 0 16px; font-size: .9rem; }
+  .label-full { display: none; }
+  .label-short { display: inline; }
+  .logo { gap: 8px; }
+  .logo svg { height: 31px; width: 29px; }
+  .logo img { width: 104px; }
+
+  .hero { padding: calc(var(--header-h) + 8px) 0 104px; }
+  .hero-inner { gap: 36px; }
+  .hero-copy { padding-top: 24px; }
+  .hero h1 { font-size: clamp(2rem, 10vw, 2.6rem); }
+  .hero-mark { width: 118vw; right: -34%; top: 0; }
+  .lead { margin: 16px 0 24px; font-size: 1.04rem; }
+  .hero-cta { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
+  .hero-cta .btn { padding: 0 10px; font-size: .97rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 26px; }
+  .hero-stats span { display: block; font-size: .86rem; line-height: 1.3; }
+  .hero-stats strong { font-size: 1.35rem; }
+
+  .window-bar { height: 28px; padding: 0 11px; gap: 5px; }
+  .window-bar i { width: 7px; height: 7px; }
+  .window-bar span { margin-left: 6px; font-size: 11px; }
+  .hero-scene { height: calc(44vw + 176px); }
+  .float { width: 80%; }
+  .float-back { left: 16%; top: 0; }
+  .float-mid { left: 1%; top: 58px; }
+  .float-front { left: 10%; top: 124px; }
+
+  .cloud { height: 257px; background-size: 1100px 257px; }
   .cloud-1 { bottom: -50px; }
   .cloud-2 { bottom: -62px; }
   .cloud-3 { bottom: -74px; }
-  .cloud-top { top: -92px; }
-  .project { padding: 26px 0 0 26px; }
-  .service, .service.wide { padding: 28px; height: 440px; }
-  .sheet { width: 170px; }
-  .sheet-a { top: 220px; right: 130px; }
-  .sheet-b { top: 190px; right: -16px; }
-  .service-navy .art { inset: auto 28px 24px; }
-  .result.first { margin-inline: -8px; }
-  .cta-final { padding: 150px 0 230px; }
-  .contact-info { flex-direction: column; align-items: flex-start; }
+  /* Segunda camada deslocada: tapa os vãos retos entre as nuvens */
+  .cloud-top { top: -92px; background-image: url(../img/nuvem-3.svg), url(../img/nuvem-3.svg); background-position: 0 0, 906px 0; }
+
+  .project { height: min(480px, calc(100svh - 100px)); padding: 22px 0 0 20px; gap: 20px; border-radius: 24px; }
+  .project-info { padding-right: 20px; column-gap: 12px; }
+  .project h3 { font-size: 1.5rem; }
+  .project-type { font-size: .92rem; }
+  .project-info .btn { min-height: 44px; padding: 0 18px; font-size: .92rem; }
+
+  .services { gap: 16px; }
+  .service, .service.wide { height: 350px; padding: 26px 24px; border-radius: 24px; }
+  .service p { margin-top: 8px; font-size: 1rem; }
+  .sheet { width: 160px; padding: 18px; }
+  .sheet b { height: 30px; }
+  .sheet u { height: 30px; width: 96px; }
+  .sheet-a { top: 176px; right: 41%; }
+  .sheet-b { top: 150px; right: 5%; }
+  .pane { height: 200px; }
+  .pane-a { top: 156px; }
+  .pane-b { top: 186px; }
+  .pane-c { top: 216px; padding: 20px; }
+  .service:has(.cycle) { height: 270px; }
+  .cycle { width: 170px; right: -18px; bottom: -34px; }
+  .service-navy .art { inset: auto 24px 22px; }
+  .search { height: 46px; }
+  .result { height: 58px; }
+  .result.first { height: 72px; margin-inline: -8px; }
+  .service.service-navy { height: 370px; }
+
+  .step h3 { font-size: 1.75rem; }
+  .quotes { margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; }
+  .accordion-trigger { padding: 20px 0; font-size: 1.08rem; }
+
+  .cta-final { padding: 168px 0 210px; }
+  .cta-inner h2 { font-size: clamp(2.1rem, 10vw, 2.6rem); }
+  .btn-lg { width: 100%; max-width: 340px; min-height: 58px; }
+  .contact-info { flex-direction: column; align-items: center; gap: 6px; margin-top: 28px; font-size: .97rem; }
+
+  .site-footer { padding-top: 24px; }
+  .footer-inner { gap: 32px; padding-bottom: 28px; }
+  .footer-links { width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+  .footer-links a { padding-block: 10px; font-size: .95rem; }
+  .footer-bottom { padding-block: 18px; font-size: .84rem; }
+}
+
+/* Celulares baixos: compacta a cena do processo */
+@media (max-width: 980px) and (max-height: 700px) {
+  .site-hero strong { font-size: 1.25rem; }
+  .site-hero u { margin-top: 8px; padding: 4px 12px; font-size: .85rem; }
+  .site-cards { height: 21%; }
+  .brief { padding: 18px 22px; }
+  .brief p { margin: 10px 0 6px; font-size: .95rem; }
+  .brief s { height: 10px; }
+}
+
+@media (max-width: 350px) {
+  .header-inner { gap: 10px; }
+  .logo svg { flex: none; }
+  .logo img { width: 88px; }
+  .header-actions .btn-sm { padding: 0 12px; font-size: .84rem; }
+  .hero-cta .btn { padding: 0 6px; font-size: .88rem; }
+  .service:has(.cycle) { height: 310px; }
+}
+
+/* Em telas de toque o :hover fica "preso" depois do toque */
+@media (hover: none) {
+  .btn:hover, a.project:hover .btn { transform: none; }
+  .btn:active { transform: scale(.97); }
+  a.project:hover .project-window { translate: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
