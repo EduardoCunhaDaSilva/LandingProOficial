@@ -13,7 +13,7 @@
   };
 
   /* Cards */
-  const cards = SITES.map(({ nome, tipo, url, imagem, cor }) => {
+  const cards = SITES.map(({ nome, tipo, real, url, imagem, cor }) => {
     const item = el('li');
     const card = el(url ? 'a' : 'div', 'card');
     if (cor) card.style.backgroundColor = cor;
@@ -25,6 +25,7 @@
 
     const info = el('div', 'card-info');
     info.append(
+      el('span', 'card-origin', real ? 'Projeto real' : 'Página fictícia'),
       el('h2', '', nome),
       el('p', '', tipo),
       el('span', 'card-link', url ? 'Visitar site' : 'Link em breve'),

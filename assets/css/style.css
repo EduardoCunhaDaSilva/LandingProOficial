@@ -126,16 +126,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .project-slot { position: sticky; top: 96px; }
 .project {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 40px; align-items: end;
-  height: min(680px, calc(100vh - 124px)); min-height: 440px; padding: 48px 0 0 48px;
+  height: min(680px, calc(100vh - 124px)); min-height: 440px; padding: 48px;
   background: var(--navy); color: #fff; border-radius: var(--radius); overflow: hidden;
   transform-origin: center top; will-change: transform;
 }
-.project-info { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 48px; }
+.project-info { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
 .project h3 { font-size: clamp(2.2rem, 4.2vw, 3.7rem); margin: 10px 0 auto; }
 .project-type { font-size: 1.05rem; }
 .project-soon { font-weight: 600; }
-.project-window { align-self: stretch; display: flex; flex-direction: column; border-radius: 14px 0 0 0; box-shadow: 0 0 80px rgba(0,0,0,.4); transition: translate .5s cubic-bezier(.2,.8,.2,1); }
-a.project:hover .project-window { translate: -10px -8px; }
+.project-window { align-self: stretch; display: flex; flex-direction: column; border-radius: 14px; box-shadow: 0 16px 50px rgba(0,0,0,.35); transition: translate .5s cubic-bezier(.2,.8,.2,1); }
+a.project:hover .project-window { translate: 0 -8px; }
 .project-window .window-bar { flex: none; }
 .project-window .window-view { flex: 1; min-height: 0; aspect-ratio: auto; }
 .projects-more { display: flex; justify-content: center; margin-top: 48px; }
@@ -237,6 +237,7 @@ a.project:hover .project-window { translate: -10px -8px; }
 .testimonial p { font: 600 1.28rem/1.42 var(--font-heading); letter-spacing: -.015em; margin-bottom: 32px; }
 .testimonial footer { display: flex; flex-direction: column; }
 .testimonial span { font-size: .95rem; }
+.quotes-nav { display: none; }
 
 /* ===== FAQ ===== */
 #faq { padding-top: 40px; padding-bottom: clamp(100px, 12vw, 180px); }
@@ -261,6 +262,7 @@ a.project:hover .project-window { translate: -10px -8px; }
 .cta-inner h2 { font-size: clamp(2.5rem, 6.4vw, 5.2rem); max-width: 13em; margin-inline: auto; }
 .cta-inner .lead { margin-inline: auto; }
 .contact-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 36px; margin-top: 44px; }
+.contact-social { display: inline-flex; align-items: center; gap: 10px; }
 .contact-info li { display: flex; align-items: center; gap: 10px; text-align: left; }
 .contact-info svg { width: 21px; height: 21px; flex: none; }
 .contact-info a { padding-block: 8px; overflow-wrap: anywhere; }
@@ -314,8 +316,8 @@ a.project:hover .project-window { translate: -10px -8px; }
   /* Os cards empilham ao rolar, como no desktop */
   .projects { gap: 20px; }
   .project-slot { top: 76px; }
-  .project { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 24px; height: min(640px, calc(100svh - 100px)); min-height: 380px; padding: 32px 0 0 32px; }
-  .project-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 0 32px 0 0; }
+  .project { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 24px; height: min(640px, calc(100svh - 100px)); min-height: 380px; padding: 32px; }
+  .project-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
   .project-type { grid-column: 1; }
   .project h3 { grid-column: 1; margin: 4px 0 0; }
   .project-info .btn, .project-soon { grid-column: 2; grid-row: 1 / span 2; }
@@ -423,8 +425,8 @@ a.project:hover .project-window { translate: -10px -8px; }
   /* Segunda camada deslocada: tapa os vãos retos entre as nuvens */
   .cloud-top { top: -92px; background-image: url(../img/nuvem-3.svg), url(../img/nuvem-3.svg); background-position: 0 0, 906px 0; }
 
-  .project { height: min(480px, calc(100svh - 100px)); padding: 22px 0 0 20px; gap: 20px; border-radius: 24px; }
-  .project-info { padding-right: 20px; column-gap: 12px; }
+  .project { height: min(680px, calc(100svh - 92px)); padding: 20px 16px 16px; gap: 16px; border-radius: 24px; }
+  .project-info { column-gap: 12px; }
   .project h3 { font-size: 1.5rem; }
   .project-type { font-size: .92rem; }
   .project-info .btn { min-height: 44px; padding: 0 18px; font-size: .92rem; }
@@ -457,6 +459,7 @@ a.project:hover .project-window { translate: -10px -8px; }
   .cta-inner h2 { font-size: clamp(2.1rem, 10vw, 2.6rem); }
   .btn-lg { width: 100%; max-width: 340px; min-height: 58px; }
   .contact-info { flex-direction: column; align-items: center; gap: 6px; margin-top: 28px; font-size: .97rem; }
+  .contact-info a { padding-block: 11px; }
 
   .site-footer { padding-top: 24px; }
   .footer-inner { gap: 32px; padding-bottom: 28px; }
@@ -468,6 +471,20 @@ a.project:hover .project-window { translate: -10px -8px; }
 /* Celular deitado: o card é mais alto que a tela, então não empilha */
 @media (max-width: 980px) and (max-height: 559px) {
   .project-slot { position: static; }
+}
+
+/* O card fica parado enquanto o print rola dentro dele; só depois o próximo sobe.
+   O vão entre os cards é a distância de rolagem dessa pausa (lido em main.js). */
+@media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
+  .js .projects { gap: 1150px; }
+  .js .projects::after { content: ''; }
+}
+@media (max-width: 980px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .js .projects { gap: 600px; }
+  .js .projects::after { content: ''; }
+}
+@media (max-width: 560px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .js .projects { gap: 800px; }
 }
 
 /* Celulares baixos: compacta a cena do processo */
@@ -487,6 +504,20 @@ a.project:hover .project-window { translate: -10px -8px; }
   .header-actions .btn-sm { padding: 0 12px; font-size: .84rem; }
   .hero-cta .btn { padding: 0 6px; font-size: .88rem; }
   .service:has(.cycle) { height: 310px; }
+}
+
+/* Depoimentos: controles do carrossel (só onde os cards rolam para o lado) */
+@media (max-width: 980px) {
+  .js .quotes { padding-bottom: 20px; cursor: grab; }
+  .quotes.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .js .quotes-nav { display: flex; align-items: center; gap: 10px; }
+  .quotes-dots { display: flex; gap: 7px; }
+  .quotes-dots i { width: 8px; height: 8px; border-radius: 99px; background: #b9c5d6; transition: width .3s, background-color .3s; }
+  .quotes-dots i.active { width: 24px; background: var(--blue); }
+  .quotes-hint { margin: 0 auto 0 6px; font-size: .92rem; color: var(--ink-soft); }
+  .quotes-arrow { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--blue); color: #fff; transition: background-color .2s, color .2s; }
+  .quotes-arrow svg { width: 22px; height: 22px; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .quotes-arrow:disabled { background: var(--sky); color: #7d9cc0; cursor: default; }
 }
 
 /* Em telas de toque o :hover fica "preso" depois do toque */

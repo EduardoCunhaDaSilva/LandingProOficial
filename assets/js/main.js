@@ -89,6 +89,59 @@
     });
   });
 
+  /* Depoimentos: arrastar, setas e bolinhas */
+  const quotes = document.getElementById('quotes');
+  const quotesNav = document.getElementById('quotesNav');
+  if (quotes && quotesNav) {
+    const cards = [...quotes.children];
+    const arrows = [...quotesNav.querySelectorAll('.quotes-arrow')];
+    const dots = cards.map(() => quotesNav.querySelector('.quotes-dots').appendChild(document.createElement('i')));
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const maxScroll = () => quotes.scrollWidth - quotes.clientWidth;
+    const posOf = (i) => Math.min(maxScroll(), cards[i].offsetLeft - cards[0].offsetLeft);
+    const nearest = () => {
+      const x = quotes.scrollLeft;
+      return cards.reduce((best, _, i) => (Math.abs(posOf(i) - x) < Math.abs(posOf(best) - x) ? i : best), 0);
+    };
+    const goTo = (i) => quotes.scrollTo({
+      left: posOf(Math.min(cards.length - 1, Math.max(0, i))),
+      behavior: calm.matches ? 'auto' : 'smooth',
+    });
+    const update = () => {
+      const current = nearest();
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+      arrows[0].disabled = current === 0;
+      arrows[1].disabled = current === cards.length - 1;
+    };
+    arrows.forEach((btn) => btn.addEventListener('click', () => goTo(nearest() + Number(btn.dataset.dir))));
+    quotes.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    /* O toque já arrasta sozinho; aqui é só para o mouse */
+    let drag = null;
+    quotes.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || maxScroll() < 1) return;
+      drag = { x: e.clientX, left: quotes.scrollLeft, from: nearest() };
+      quotes.setPointerCapture(e.pointerId);
+      quotes.classList.add('dragging');
+    });
+    quotes.addEventListener('pointermove', (e) => {
+      if (drag) quotes.scrollLeft = drag.left - (e.clientX - drag.x);
+    });
+    const endDrag = (e) => {
+      if (!drag) return;
+      const moved = e.clientX - drag.x;
+      const target = nearest();
+      const next = target === drag.from && Math.abs(moved) > 40 ? target - Math.sign(moved) : target;
+      drag = null;
+      quotes.classList.remove('dragging');
+      goTo(next);
+    };
+    quotes.addEventListener('pointerup', endDrag);
+    quotes.addEventListener('pointercancel', endDrag);
+  }
+
   /* Footer year */
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -116,6 +169,8 @@
   const processGrid = document.getElementById('processGrid');
   const processPin = processGrid.firstElementChild;
   const process = { top: 0, travel: 1 };
+  /* Pausa em que o card fica fixo e só o print rola */
+  const hold = { active: false, top: 0, length: 1 };
 
   let vh = 0;
   let y = window.scrollY;
@@ -144,6 +199,10 @@
     const list = document.getElementById('projectsGrid');
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
     let nextTop = docTop(list);
+    const slotStyle = projects.length ? getComputedStyle(projects[0].slot) : null;
+    hold.active = Boolean(slotStyle) && slotStyle.position === 'sticky';
+    hold.top = hold.active ? parseFloat(slotStyle.top) || 0 : 0;
+    hold.length = Math.max(1, gap);
     projects.forEach((p) => {
       p.top = nextTop;
       p.height = p.slot.offsetHeight;
@@ -192,8 +251,11 @@
     }
 
     projects.forEach(({ card, img, top, height, travel }, i) => {
-      if (y + vh < top - 200 || y > top + height + vh) return;
-      const p = clamp((y + vh * 0.55 - top) / (height + vh * 0.35), 0, 1);
+      if (y + vh < top - 200 || y > top + height + hold.length + vh) return;
+      /* Com o card fixo, o print começa no topo e termina antes de o próximo card cobrir */
+      const p = hold.active
+        ? clamp((y - (top - hold.top)) / (hold.length * 0.95), 0, 1)
+        : clamp((y + vh * 0.55 - top) / (height + vh * 0.35), 0, 1);
       if (img) img.style.transform = `translate3d(0, ${(-p * travel).toFixed(1)}px, 0)`;
       const next = projects[i + 1];
       const covered = next ? clamp((y + vh - next.top) / vh, 0, 1) : 0;
@@ -230,6 +292,8 @@
     }, { passive: true });
   }
   window.addEventListener('load', measure);
+  /* Os prints carregam sob demanda: mede de novo quando cada um chega */
+  projects.forEach(({ img }) => { if (img) img.addEventListener('load', measure); });
   new ResizeObserver(measure).observe(document.body);
   measure();
 })();
