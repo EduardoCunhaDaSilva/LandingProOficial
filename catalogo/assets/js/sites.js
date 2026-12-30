@@ -55,4 +55,12 @@ const SITES = [
     imagem: '../assets/img/projetos/barbearia-full.webp',
     cor: '#12382b',
   },
+  {
+    nome: 'Imersão Irresistível',
+    tipo: 'Landing page',
+    real: false,
+    url: 'https://irresistivel.landingprooficial.com.br/',
+    imagem: '../assets/img/projetos/irresistivel-full.webp',
+    cor: '#6b0714',
+  },
 ];
