@@ -6,8 +6,7 @@
     url    - endereço completo, com https:// (vazio = aparece "Link em breve")
     imagem - print do site. Se for um print da página inteira (bem comprido),
              ele "rola" sozinho dentro do navegador conforme a pessoa desce.
-    imagemMobile - print da versão de celular do site (opcional). Aparece em
-             telas pequenas; sem ele, o celular mostra a "imagem" normal.
+             No celular aparece só o começo dele, parado.
     cor    - cor de fundo do painel (escura, porque o texto é branco)
 */
 const PROJETOS = [
@@ -16,7 +15,6 @@ const PROJETOS = [
     tipo: 'Landing page',
     url: 'https://vistos.diegosousaoficial.com.br/',
     imagem: 'assets/img/projetos/vistos-full.webp',
-    imagemMobile: 'assets/img/projetos/vistos-mobile.webp',
     cor: '#a50614',
   },
   {
@@ -24,7 +22,6 @@ const PROJETOS = [
     tipo: 'Landing page',
     url: 'https://diegosousaoficial.com.br/',
     imagem: 'assets/img/projetos/diego-sousa-full.webp',
-    imagemMobile: 'assets/img/projetos/diego-sousa-mobile.webp',
     cor: '#0a1430',
   },
   {
@@ -32,7 +29,6 @@ const PROJETOS = [
     tipo: 'Site institucional',
     url: 'https://educafaciloficial.com.br/',
     imagem: 'assets/img/projetos/educa-facil-full.webp',
-    imagemMobile: 'assets/img/projetos/educa-facil-mobile.webp',
     cor: '#0b2fb8',
   },
 ];
@@ -49,7 +45,7 @@ const PROJETOS = [
 
   const list = document.getElementById('projectsGrid');
 
-  PROJETOS.forEach(({ nome, tipo, url, imagem, imagemMobile, cor }) => {
+  PROJETOS.forEach(({ nome, tipo, url, imagem, cor }) => {
     const slot = el('div', 'project-slot');
     const card = el(url ? 'a' : 'div', 'project');
     if (cor) card.style.backgroundColor = cor;
@@ -71,19 +67,11 @@ const PROJETOS = [
     bar.append(el('i'), el('i'), el('i'), el('span', '', url ? new URL(url).hostname : 'em breve'));
     const view = el('div', 'window-view');
     if (imagem) {
-      const picture = el('picture');
-      if (imagemMobile) {
-        const source = el('source');
-        source.media = '(max-width: 560px)';
-        source.srcset = imagemMobile;
-        picture.append(source);
-      }
       const img = el('img');
       img.loading = 'lazy';
       img.decoding = 'async';
       img.alt = `Página do projeto ${nome}`;
-      picture.append(img);
-      view.append(picture);
+      view.append(img);
       img.src = imagem;
     }
     win.append(bar, view);

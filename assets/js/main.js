@@ -251,6 +251,12 @@
     }
 
     projects.forEach(({ card, img, top, height, travel }, i) => {
+      /* No celular os cards são prévias paradas */
+      if (small.matches) {
+        card.style.transform = '';
+        if (img) img.style.transform = '';
+        return;
+      }
       if (y + vh < top - 200 || y > top + height + hold.length + vh) return;
       /* Com o card fixo, o print começa no topo e termina antes de o próximo card cobrir */
       const p = hold.active
